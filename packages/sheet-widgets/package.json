@@ -1,0 +1,72 @@
+{
+  "name": "@go-tab/sheet-widgets",
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "description": "React widgets for @go-tab/sheet: editor with preview, viewer with mode switch, file type icons.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/go-tab/sheet-kit.git",
+    "directory": "packages/sheet-widgets"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./editor": {
+      "types": "./dist/editor.d.ts",
+      "import": "./dist/editor.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer.d.ts",
+      "import": "./dist/viewer.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
+    },
+    "./meta": {
+      "types": "./dist/meta.d.ts",
+      "import": "./dist/meta.js"
+    },
+    "./style.css": {
+      "default": "./dist/style.css"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "check": "pnpm run build",
+    "pack:local": "pnpm pack --pack-destination output",
+    "prepack": "pnpm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@go-tab/sheet": "^0.1.0",
+    "lucide-react": "^0.511.0"
+  },
+  "peerDependencies": {
+    "antd": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.3",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

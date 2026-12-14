@@ -1,0 +1,20 @@
+{
+  "name": "go-tab-sheet-kit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo for the @go-tab sheet package family: Univer-based spreadsheet editor, viewer and reusable widgets.",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "build": "pnpm run build:sheet && pnpm run build:sheet-widgets",
+    "build:sheet": "pnpm --filter @go-tab/sheet build",
+    "build:sheet-widgets": "pnpm --filter @go-tab/sheet-widgets build",
+    "demo": "pnpm run build && pnpm --filter sheet-kit-demo dev",
+    "check": "pnpm run build",
+    "pack": "pnpm run pack:sheet && pnpm run pack:sheet-widgets",
+    "pack:sheet": "pnpm --filter @go-tab/sheet run pack:local",
+    "pack:sheet-widgets": "pnpm --filter @go-tab/sheet-widgets run pack:local"
+  },
+  "devDependencies": {
+    "@typescript/typescript6": "^6.0.2"
+  }
+}

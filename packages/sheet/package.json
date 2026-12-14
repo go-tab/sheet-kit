@@ -1,0 +1,80 @@
+{
+  "name": "@go-tab/sheet",
+  "version": "0.1.0",
+  "license": "GPL-3.0-only",
+  "description": "Univer-based spreadsheet core for React hosts: editor, viewer, plugin presets and locale helpers.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/go-tab/sheet-kit.git",
+    "directory": "packages/sheet"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer.d.ts",
+      "import": "./dist/viewer.js"
+    },
+    "./plugins": {
+      "types": "./dist/plugins.d.ts",
+      "import": "./dist/plugins.js"
+    },
+    "./style.css": {
+      "default": "./dist/style.css"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "check": "pnpm run build",
+    "pack:local": "pnpm pack --pack-destination output",
+    "prepack": "pnpm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "@univerjs/core": "1.6.3",
+    "@univerjs/design": "1.6.3",
+    "@univerjs/docs": "1.6.3",
+    "@univerjs/docs-ui": "1.6.3",
+    "@univerjs/engine-formula": "1.6.3",
+    "@univerjs/engine-render": "1.6.3",
+    "@univerjs/sheets": "1.6.3",
+    "@univerjs/sheets-formula": "1.6.3",
+    "@univerjs/sheets-formula-ui": "1.6.3",
+    "@univerjs/sheets-numfmt": "1.6.3",
+    "@univerjs/sheets-numfmt-ui": "1.6.3",
+    "@univerjs/sheets-ui": "1.6.3",
+    "@univerjs/themes": "1.6.3",
+    "@univerjs/ui": "1.6.3",
+    "lucide-react": "^0.511.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.3",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
