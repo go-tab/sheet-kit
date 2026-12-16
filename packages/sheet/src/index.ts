@@ -12,6 +12,10 @@ export type { ViewerDisplayMode, WorkbookSnapshot } from './types';
 export { default as UniverEditorCore } from './core';
 export type { UniverEditorCoreProps } from './core';
 
+// 发布边界参考线（编辑器覆盖层）
+export { PublishGuideOverlay, computeGuideArea } from './publishGuide';
+export type { ViewportGuide } from './publishGuide';
+
 // 查看器
 export { default as UniverViewerCore } from './viewer';
 export type { UniverViewerCoreProps } from './viewer';

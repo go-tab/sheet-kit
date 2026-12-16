@@ -9,3 +9,4 @@ overrides:
   '@types/react-dom': '19.3.0'
 allowBuilds:
   esbuild: false
+  protobufjs: false

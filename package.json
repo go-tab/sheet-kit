@@ -1,7 +1,7 @@
 {
   "name": "go-tab-sheet-kit",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Monorepo for the @go-tab sheet package family: Univer-based spreadsheet editor, viewer and reusable widgets.",
   "packageManager": "pnpm@12.23.0",
   "scripts": {

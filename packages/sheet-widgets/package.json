@@ -1,6 +1,6 @@
 {
   "name": "@go-tab/sheet-widgets",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "GPL-3.0-only",
   "description": "React widgets for @go-tab/sheet: editor with preview, viewer with mode switch, file type icons.",
   "repository": {
@@ -54,7 +54,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@go-tab/sheet": "^0.1.0",
+    "@go-tab/sheet": "^0.1.1",
     "lucide-react": "^0.511.0"
   },
   "peerDependencies": {

@@ -2,6 +2,8 @@ import { LocaleType, type IUniverConfig } from '@univerjs/core';
 import { UniverDocsPlugin } from '@univerjs/docs';
 import { UniverDocsUIPlugin } from '@univerjs/docs-ui';
 import { UniverSheetsPlugin } from '@univerjs/sheets';
+import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/sheets-conditional-formatting';
+import { UniverSheetsConditionalFormattingUIPlugin } from '@univerjs/sheets-conditional-formatting-ui';
 import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula';
 import { UniverSheetsFormulaUIPlugin } from '@univerjs/sheets-formula-ui';
 import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt';
@@ -13,10 +15,22 @@ import { UniverRenderEnginePlugin } from '@univerjs/engine-render';
 
 /** 电子表格插件预设配置 */
 export interface SheetPluginOptions {
-    /** 数字格式化（千分位、百分比、货币、日期等），默认 true */
+    /** 数字格式化核心（千分位、百分比、货币、日期等渲染），默认 true */
     numfmt?: boolean;
-    /** 公式引擎 + 公式编辑 UI，默认 true */
+    /** 数字格式化 UI 插件（工具栏格式下拉框等），编辑器需要，只读查看器不需要。默认跟随 numfmt */
+    numfmtUI?: boolean;
+    /** 公式引擎 + 公式核心（计算公式结果），编辑器和查看器都需要，默认 true */
     formula?: boolean;
+    /** 公式编辑 UI 插件（公式栏、单元格公式编辑器），编辑器需要，只读查看器不需要。默认跟随 formula */
+    formulaUI?: boolean;
+    /** 条件格式核心（规则模型/权限/公式联动），默认 false（显式开启，不改变既有消费者行为） */
+    conditionalFormatting?: boolean;
+    /**
+     * 条件格式 UI 插件。注意：上游把画布渲染控制器（SheetsCfRenderController）打包在 UI 包里，
+     * 只装核心插件规则不会上屏，因此只读查看器也必须装本插件；编辑命令由权限层拦截，
+     * 工具栏隐藏时菜单不显示。默认跟随 conditionalFormatting。
+     */
+    conditionalFormattingUI?: boolean;
     /** 文档编辑能力（单元格内富文本编辑），默认 true */
     docs?: boolean;
     /** Ribbon 是否折叠模式，默认 false（完整工具栏） */
@@ -25,6 +39,10 @@ export interface SheetPluginOptions {
     sheetBar?: boolean;
     /** 是否显示公式栏，默认 true */
     formulaBar?: boolean;
+    /** 是否显示底部缩放控件（缩放滑块 + 放大缩小按钮），默认 true */
+    zoomSlider?: boolean;
+    /** 是否显示底部菜单按钮（高亮、网格线等），默认 true */
+    menus?: boolean;
     /** UI 容器 DOM 元素（编辑器需要，只读查看器也需要） */
     container: HTMLElement;
     /** 顶部 header 区域，默认 false（隐藏自带的顶部栏） */
@@ -49,15 +67,26 @@ export interface SheetPluginBundle {
 export function createSheetPluginBundle(options: SheetPluginOptions): SheetPluginBundle {
     const {
         numfmt = true,
+        numfmtUI,
         formula = true,
+        formulaUI,
+        conditionalFormatting = false,
+        conditionalFormattingUI,
         docs = true,
         ribbonCollapsed = false,
         sheetBar = true,
         formulaBar = true,
+        zoomSlider = true,
+        menus = true,
         container,
         header = false,
         toolbar = false,
     } = options;
+
+    // UI 插件默认跟随核心插件；只读查看器可显式关闭 UI 插件
+    const enableNumfmtUI = numfmtUI ?? numfmt;
+    const enableFormulaUI = formulaUI ?? formula;
+    const enableConditionalFormattingUI = conditionalFormattingUI ?? conditionalFormatting;
 
     const plugins: unknown[] = [];
 
@@ -70,7 +99,15 @@ export function createSheetPluginBundle(options: SheetPluginOptions): SheetPlugi
     }
 
     // 3. UI 框架
-    plugins.push([UniverUIPlugin, { container, header, toolbar, ribbonCollapsed }]);
+    plugins.push([
+        UniverUIPlugin,
+        {
+            container,
+            header,
+            toolbar,
+            ribbonType: ribbonCollapsed ? 'collapsed' : undefined,
+        },
+    ]);
 
     // 4. 文档编辑能力（单元格内富文本）
     if (docs) {
@@ -82,25 +119,48 @@ export function createSheetPluginBundle(options: SheetPluginOptions): SheetPlugi
     plugins.push([UniverSheetsPlugin]);
 
     // 6. 电子表格 UI
+    // 注意：UniverSheetsUIPlugin 的配置必须按需传入，默认不传（使用 Univer 内部默认值）。
+    // 之前默认传 footer.menus=false 会导致 Univer 内部访问 undefined.tag 报错。
+    const sheetsUIConfig: Record<string, unknown> = {};
+    if (formulaBar !== undefined) {
+        sheetsUIConfig.formulaBar = formulaBar;
+    }
+    // footer 配置：只有当 sheetBar / zoomSlider / menus 有非默认值时才构造 footer 对象
+    const needFooterConfig = sheetBar === false || !zoomSlider || !menus;
+    if (sheetBar === false) {
+        sheetsUIConfig.footer = false;
+    } else if (needFooterConfig) {
+        const footer: Record<string, unknown> = { sheetBar: true, statisticBar: false };
+        if (!zoomSlider) footer.zoomSlider = false;
+        if (!menus) footer.menus = false;
+        sheetsUIConfig.footer = footer;
+    }
     plugins.push([
         UniverSheetsUIPlugin,
-        {
-            formulaBar,
-            footer: sheetBar
-                ? { sheetBar: true, statisticBar: false, menus: false, zoomSlider: false }
-                : false,
-        },
+        Object.keys(sheetsUIConfig).length > 0 ? sheetsUIConfig : undefined,
     ]);
 
-    // 7. 数字格式化
+    // 7. 条件格式（核心 + UI 都要装：画布渲染控制器在 UI 包里，只读查看器也不例外）
+    if (conditionalFormatting) {
+        plugins.push([UniverSheetsConditionalFormattingPlugin]);
+    }
+    if (enableConditionalFormattingUI) {
+        plugins.push([UniverSheetsConditionalFormattingUIPlugin]);
+    }
+
+    // 8. 数字格式化
     if (numfmt) {
         plugins.push([UniverSheetsNumfmtPlugin]);
+    }
+    if (enableNumfmtUI) {
         plugins.push([UniverSheetsNumfmtUIPlugin]);
     }
 
-    // 8. 公式
+    // 9. 公式
     if (formula) {
         plugins.push([UniverSheetsFormulaPlugin]);
+    }
+    if (enableFormulaUI) {
         plugins.push([UniverSheetsFormulaUIPlugin]);
     }
 
@@ -116,11 +176,15 @@ export function createSheetPluginBundle(options: SheetPluginOptions): SheetPlugi
 
 /**
  * 将插件批量注册到 Univer 实例。
- * 插件以 [PluginClass, config?] 元组形式传入。
+ * 插件以 [PluginClass, config?] 元组形式传入；config 为 undefined 时不传。
  */
 export function registerPlugins(univer: { registerPlugin: (plugin: unknown, config?: unknown) => void }, bundle: SheetPluginBundle): void {
     for (const entry of bundle.plugins) {
         const [Plugin, config] = entry as [unknown, unknown?];
-        univer.registerPlugin(Plugin, config);
+        if (config !== undefined) {
+            univer.registerPlugin(Plugin, config);
+        } else {
+            univer.registerPlugin(Plugin);
+        }
     }
 }

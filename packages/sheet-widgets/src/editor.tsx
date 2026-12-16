@@ -85,7 +85,13 @@ export const EditorWithPreview: React.FC<EditorWithPreviewProps> = ({
             >
                 {previewSnapshot && (
                     <React.Suspense fallback={<div style={{ padding: 40, textAlign: 'center' }}><Spin /></div>}>
-                        <UniverViewerCore snapshot={previewSnapshot} />
+                        <UniverViewerCore
+                            snapshot={previewSnapshot}
+                            displayMode="paging"
+                            showHeaders={false}
+                            showGridLines={false}
+                            showZoomControls={false}
+                        />
                     </React.Suspense>
                 )}
             </Modal>

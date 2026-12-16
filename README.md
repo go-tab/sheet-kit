@@ -19,7 +19,7 @@
 npm install @go-tab/sheet @go-tab/sheet-widgets
 ```
 
-当前版本 `0.1.0`，npm 发包前请先从源码工作区链接使用。
+当前版本 `0.1.1`，可直接从 npm 安装；源码开发时包间依赖由 workspace 开关在本地链接。
 
 ## 使用
 
